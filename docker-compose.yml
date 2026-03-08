@@ -1,0 +1,71 @@
+# ============================================
+# Srishti AI — Docker Compose (All 5 Features)
+# ============================================
+# Usage:
+#   docker-compose up -d          # Start all features
+#   docker-compose up script      # Start only Script Generator
+#   docker-compose logs -f voice  # Tail Voice Generator logs
+#   docker-compose down           # Stop everything
+
+services:
+
+  # ✍️ Script Generator — 5-Agent Pipeline
+  # AWS Bedrock Claude + Gemini API
+  script:
+    build: ./script-generator
+    container_name: srishti-script
+    ports:
+      - "8501:8501"
+    env_file: .env
+    volumes:
+      - ./script-generator:/app
+    restart: unless-stopped
+
+  # 📨 Cold DM Generator — Brand Outreach
+  # AWS Bedrock Claude + Gemini API
+  coldmm:
+    build: ./cold-dm-generator
+    container_name: srishti-coldmm
+    ports:
+      - "8502:8502"
+    env_file: .env
+    volumes:
+      - ./cold-dm-generator:/app
+    restart: unless-stopped
+
+  # 🔄 Content Repurposer — Long-form → Short-form
+  # AWS Bedrock Claude only
+  repurpose:
+    build: ./content-repurposer
+    container_name: srishti-repurpose
+    ports:
+      - "8503:8503"
+    env_file: .env
+    volumes:
+      - ./content-repurposer:/app
+    restart: unless-stopped
+
+  # 🎨 Image Generator — Dual-Agent Thumbnails
+  # AWS Bedrock Claude + AWS Bedrock Titan Image
+  image:
+    build: ./image-generator
+    container_name: srishti-image
+    ports:
+      - "8504:8504"
+    env_file: .env
+    volumes:
+      - ./image-generator:/app
+    restart: unless-stopped
+
+  # 🎤 Voice Generator — Multi-Dialect TTS
+  # AWS Polly + Google Cloud TTS
+  voice:
+    build: ./voice-generator
+    container_name: srishti-voice
+    ports:
+      - "8505:8505"
+    env_file: .env
+    volumes:
+      - ./voice-generator:/app
+      - ./credentials:/app/credentials:ro
+    restart: unless-stopped
